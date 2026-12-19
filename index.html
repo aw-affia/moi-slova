@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Мои слова</title>
+<title>азбуковник</title>
 <meta name="description" content="Личный словарь русских слов: ударения, значения, примеры и карточки для повторения.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#EEF1F8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1324" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Мои слова">
+<meta name="apple-mobile-web-app-title" content="азбуковник">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -40,36 +40,36 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0E1324;
-      --surface: #161D33;
-      --surface-2: #1F2842;
-      --ink: #E8ECF8;
-      --ink-2: #A3AECB;
-      --line: #2A3453;
+      --bg: #111113;
+      --surface: #19191C;
+      --surface-2: #242429;
+      --ink: #F2F2F5;
+      --ink-2: #AEAEB8;
+      --line: #2E2E35;
       --accent: #93A6FF;
-      --accent-ink: #0E1324;
-      --accent-soft: #232F5E;
+      --accent-ink: #111113;
+      --accent-soft: #25293A;
       --star: #F0B429;
       --danger: #FF7A85;
-      --scrim: rgb(0 0 0 / .62);
-      --shadow: 0 6px 18px rgb(0 0 0 / .5);
+      --scrim: rgb(0 0 0 / .66);
+      --shadow: 0 6px 18px rgb(0 0 0 / .55);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0E1324;
-    --surface: #161D33;
-    --surface-2: #1F2842;
-    --ink: #E8ECF8;
-    --ink-2: #A3AECB;
-    --line: #2A3453;
+    --bg: #111113;
+    --surface: #19191C;
+    --surface-2: #242429;
+    --ink: #F2F2F5;
+    --ink-2: #AEAEB8;
+    --line: #2E2E35;
     --accent: #93A6FF;
-    --accent-ink: #0E1324;
-    --accent-soft: #232F5E;
+    --accent-ink: #111113;
+    --accent-soft: #25293A;
     --star: #F0B429;
     --danger: #FF7A85;
-    --scrim: rgb(0 0 0 / .62);
-    --shadow: 0 6px 18px rgb(0 0 0 / .5);
+    --scrim: rgb(0 0 0 / .66);
+    --shadow: 0 6px 18px rgb(0 0 0 / .55);
     color-scheme: dark;
   }
 
@@ -282,11 +282,15 @@
 <div class="wrap" id="app">
   <header class="head">
     <div>
-      <h1>Мои слова</h1>
+      <h1>азбуковник</h1>
       <p class="sub" id="sub">Загружаю…</p>
     </div>
     <div class="row">
-      <button class="btn" id="themeBtn" type="button">Тема: Авто</button>
+      <select class="btn" id="themeSelect" aria-label="Тема оформления" style="padding:0 12px;font-weight:700">
+        <option value="auto">Тема: Авто</option>
+        <option value="light">Тема: Светлая</option>
+        <option value="dark">Тема: Тёмная</option>
+      </select>
       <button class="btn" id="reviewBtn" type="button" disabled>
         <span data-icon="cards"></span>Повторение <span class="badge" id="reviewN" hidden></span>
       </button>
@@ -358,6 +362,29 @@
       <button type="submit" class="btn primary" id="saveBtn">Сохранить</button>
     </div>
   </form>
+</div>
+
+<div class="layer" id="bulkLayer" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet form" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+    <div class="sheet-head" style="margin-bottom:0">
+      <h2 id="bulkTitle">Добавить списком</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
+    </div>
+    <p class="hint">По одному слову на строку. Поддерживаются форматы: <code>слово — значение</code>, <code>слово (сущ.) — значение</code> или просто <code>слово</code>.</p>
+    <div class="field">
+      <label for="bulkText">Список слов</label>
+      <textarea class="exp" id="bulkText" placeholder="тоска́ (сущ.) — тяжёлое чувство грусти&#10;аво́сь — надежда на удачу&#10;уют" style="min-height:180px"></textarea>
+    </div>
+    <div class="field">
+      <label for="bulkTags">Общие теги через запятую (необязательно)</label>
+      <input id="bulkTags" type="text" autocapitalize="none" autocomplete="off" placeholder="например: экзамен, чтение">
+    </div>
+    <p class="hint" id="bulkMsg" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn primary" id="bulkSave">Добавить слова</button>
+    </div>
+  </div>
 </div>
 
 <div class="layer" id="exportLayer" hidden>
@@ -708,6 +735,7 @@
         h('p', null, 'Записывайте слова, которые хочется запомнить: с ударением, значением и примером. Потом их можно повторять карточками.'),
         h('div', { class: 'row' },
           h('button', { type: 'button', class: 'btn primary', onclick: () => openEdit(null) }, 'Добавить первое слово'),
+          h('button', { type: 'button', class: 'btn', onclick: openBulk }, 'Добавить списком'),
           h('button', { type: 'button', class: 'btn', onclick: addExamples }, 'Попробовать на примерах'))
       ));
       return;
@@ -736,6 +764,7 @@
     const host = $('foot');
     host.replaceChildren();
     if (!words.length || isLoading()) return;
+    host.append(h('button', { type: 'button', class: 'btn plain', onclick: openBulk }, 'Добавить списком'));
     host.append(h('button', { type: 'button', class: 'btn plain', onclick: openBackup }, 'Резервная копия'));
     host.append(h('button', { type: 'button', class: 'btn plain', onclick: openExport }, 'Список для копирования'));
     const ex = words.filter((w) => w.tags.includes('пример'));
@@ -1007,10 +1036,89 @@
     }
   }
 
+  /* ---------- bulk import ---------- */
+  function parseBulkLine(line) {
+    const clean = line.trim().replace(/^[-*•\d.)]+\s*/, '');
+    if (!clean) return null;
+    let word = clean;
+    let pos = '';
+    let meaning = '';
+
+    const sepMatch = clean.match(/^(.+?)\s+(?:—|–|-:|::)\s+(.+)$/);
+    if (sepMatch) {
+      word = sepMatch[1].trim();
+      meaning = sepMatch[2].trim();
+    }
+    const posMatch = word.match(/^(.+?)\s*\(([^()]{1,16})\)\s*$/);
+    if (posMatch) {
+      word = posMatch[1].trim();
+      const rawPos = posMatch[2].trim().toLowerCase();
+      const found = POS.find(([code, name]) => code.toLowerCase() === rawPos || name.toLowerCase() === rawPos || code.toLowerCase().replace('.', '') === rawPos);
+      if (found) pos = found[0];
+    }
+    if (!word) return null;
+    return { word: word.normalize('NFC'), pos, meaning };
+  }
+
+  function openBulk() {
+    if (!store) { toast('Словарь ещё загружается.'); return; }
+    $('bulkText').value = '';
+    $('bulkTags').value = '';
+    const m = $('bulkMsg');
+    m.hidden = true;
+    m.textContent = '';
+    showLayer($('bulkLayer'));
+    setTimeout(() => $('bulkText').focus(), 40);
+  }
+
+  $('bulkSave').addEventListener('click', async () => {
+    if (!store) return;
+    const lines = $('bulkText').value.split(/\r?\n/);
+    const extraTags = parseTags($('bulkTags').value);
+    const parsed = lines.map(parseBulkLine).filter(Boolean);
+    const m = $('bulkMsg');
+    if (!parsed.length) {
+      m.hidden = false;
+      m.className = 'hint err';
+      m.textContent = 'Введите хотя бы одно слово.';
+      return;
+    }
+    $('bulkSave').disabled = true;
+    const base = Date.now();
+    let ok = 0;
+    try {
+      for (let i = 0; i < parsed.length; i++) {
+        const item = parsed[i];
+        await persist({
+          id: newId(),
+          word: item.word,
+          pos: item.pos,
+          meaning: item.meaning,
+          example: '',
+          note: '',
+          tags: extraTags,
+          fav: false,
+          level: 0,
+          reviewedAt: 0,
+          createdAt: base + i,
+          updatedAt: base + i
+        });
+        ok++;
+      }
+      closeLayer($('bulkLayer'));
+      toast('Добавлено слов: ' + ok);
+    } catch (e) {
+      m.hidden = false;
+      m.className = 'hint err';
+      m.textContent = 'Добавлено слов: ' + ok + ' из ' + parsed.length + '. Попробуйте ещё раз.';
+    } finally {
+      $('bulkSave').disabled = false;
+    }
+  });
+
   /* ---------- theme ---------- */
   const THEME_KEY = 'moi-slova-theme'; // 'auto' | 'light' | 'dark'
-  const THEME_COLORS = { light: '#EEF1F8', dark: '#0E1324' };
-  const THEME_LABELS = { auto: 'Авто', light: 'Светлая', dark: 'Тёмная' };
+  const THEME_COLORS = { light: '#EEF1F8', dark: '#111113' };
   const THEME_ORDER = ['auto', 'light', 'dark'];
 
   function readThemePref() {
@@ -1038,16 +1146,16 @@
     meta.content = color;
     document.head.appendChild(meta);
 
-    const btn = $('themeBtn');
-    if (btn) btn.textContent = 'Тема: ' + THEME_LABELS[pref];
+    const sel = $('themeSelect');
+    if (sel) sel.value = pref;
   }
 
   let themePref = readThemePref();
   syncThemeMeta(themePref);
 
-  $('themeBtn').addEventListener('click', () => {
-    themePref = THEME_ORDER[(THEME_ORDER.indexOf(themePref) + 1) % THEME_ORDER.length];
-    try { localStorage.setItem(THEME_KEY, themePref); } catch (e) {}
+  $('themeSelect').addEventListener('change', (e) => {
+    themePref = THEME_ORDER.includes(e.target.value) ? e.target.value : 'auto';
+    try { localStorage.setItem(THEME_KEY, themePref); } catch (err) {}
     syncThemeMeta(themePref);
   });
 
