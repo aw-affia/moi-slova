@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мои слова</title>
+<meta name="description" content="Личный словарь русских слов: ударения, значения, примеры и карточки для повторения.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EEF1F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1324" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Мои слова">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Mono&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+  [hidden] { display: none !important; }
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  /* Layout: a one-column word notebook. A sticky search bar sits over an alphabetical list grouped by Cyrillic initial, entries are open rows with hairlines, and the stressed vowel of every headword takes the accent colour. Add is a floating pill, review is a full-screen card deck. */
+  :root {
+    --bg: #EEF1F8;
+    --surface: #FFFFFF;
+    --surface-2: #E4E9F4;
+    --ink: #111A36;
+    --ink-2: #47526F;
+    --line: #D2D9E8;
+    --accent: #2744E6;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #DCE3FF;
+    --star: #C48A00;
+    --danger: #C0283A;
+    --scrim: rgb(10 14 30 / .5);
+    --shadow: 0 6px 18px rgb(17 26 54 / .22);
+    --display: 'PT Serif', Georgia, 'Times New Roman', serif;
+    --body: 'PT Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'PT Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1324;
+      --surface: #161D33;
+      --surface-2: #1F2842;
+      --ink: #E8ECF8;
+      --ink-2: #A3AECB;
+      --line: #2A3453;
+      --accent: #93A6FF;
+      --accent-ink: #0E1324;
+      --accent-soft: #232F5E;
+      --star: #F0B429;
+      --danger: #FF7A85;
+      --scrim: rgb(0 0 0 / .62);
+      --shadow: 0 6px 18px rgb(0 0 0 / .5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1324;
+    --surface: #161D33;
+    --surface-2: #1F2842;
+    --ink: #E8ECF8;
+    --ink-2: #A3AECB;
+    --line: #2A3453;
+    --accent: #93A6FF;
+    --accent-ink: #0E1324;
+    --accent-soft: #232F5E;
+    --star: #F0B429;
+    --danger: #FF7A85;
+    --scrim: rgb(0 0 0 / .62);
+    --shadow: 0 6px 18px rgb(0 0 0 / .5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 var(--body);
+    padding-block: 12px 120px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    -webkit-text-size-adjust: 100%;
+  }
+  body.locked { overflow: hidden; }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: var(--bg);
+  }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ic { flex: none; display: block; }
+  .st { color: var(--accent); }
+
+  .wrap { max-width: 680px; margin: 0 auto; }
+
+  /* header */
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 20px 0 16px; }
+  .head h1 { font: 700 30px/1.1 var(--display); letter-spacing: -.01em; }
+  .sub { margin-top: 6px; color: var(--ink-2); font-size: 14px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 16px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    font-weight: 700; line-height: 1;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn[disabled] { opacity: .45; cursor: default; }
+  .btn[disabled]:hover { border-color: var(--line); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.danger { color: var(--danger); }
+  .btn.plain {
+    border-color: transparent; background: transparent; color: var(--ink-2);
+    min-height: 36px; padding: 0 6px; font-weight: 400; font-size: 14px;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .btn.armed { border-color: var(--danger); color: var(--danger); text-decoration: none; }
+  .badge { font: 400 12px/1 var(--mono); background: var(--accent-soft); color: var(--ink); padding: 3px 6px; border-radius: 6px; }
+
+  .notice {
+    margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: 12px; background: var(--surface); color: var(--ink-2); font-size: 14px;
+  }
+
+  /* sticky search bar */
+  .bar {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px;
+    padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .search { position: relative; min-width: 0; }
+  .search .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-2); pointer-events: none; }
+  .search input, .bar select {
+    height: 44px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); font: inherit;
+  }
+  .search input { width: 100%; padding: 0 12px 0 40px; }
+  .bar select { padding: 0 10px; }
+  ::placeholder { color: var(--ink-2); opacity: .8; }
+  .chips {
+    grid-column: 1 / -1; display: flex; gap: 8px; min-width: 0;
+    overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; height: 34px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); font-size: 14px; white-space: nowrap;
+  }
+  .chip .c { margin-left: 6px; font: 12px var(--mono); opacity: .7; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  /* entries */
+  .grp { margin-top: 26px; }
+  .letter {
+    display: flex; align-items: center; gap: 12px;
+    font: 700 13px/1 var(--mono); letter-spacing: .08em; color: var(--accent);
+  }
+  .letter::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .flat { margin-top: 6px; }
+  .entry { position: relative; padding: 16px 0; }
+  .entry + .entry { border-top: 1px solid var(--line); }
+  .e-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .e-word { margin: 0; min-width: 0; font: 700 28px/1.15 var(--display); overflow-wrap: anywhere; }
+  .e-edit {
+    background: none; border: 0; padding: 0; text-align: left;
+    font: inherit; color: var(--ink); overflow-wrap: anywhere;
+  }
+  .e-edit::after { content: ""; position: absolute; inset: 0; }
+  .star {
+    position: relative; z-index: 1; flex: none; width: 40px; height: 40px; margin: -6px -8px 0 0;
+    display: grid; place-items: center; background: none; border: 0; border-radius: 10px; color: var(--ink-2);
+  }
+  .star[aria-pressed="true"] { color: var(--star); }
+  .star[aria-pressed="true"] .ic { fill: var(--star); }
+  .e-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; font: 12px/1.4 var(--mono); color: var(--ink-2); }
+  .pos { border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+  .pips { display: inline-flex; gap: 3px; }
+  .pips i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  .pips i.on { background: var(--accent); }
+  .e-meaning { margin-top: 8px; }
+  .e-example { margin-top: 4px; color: var(--ink-2); font-style: italic; }
+  .e-note { margin-top: 4px; font-size: 14px; color: var(--ink-2); }
+
+  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 44px 0 16px; }
+  .empty .demo { font: 700 56px/1 var(--display); }
+  .empty h2 { font: 700 22px/1.25 var(--display); }
+  .empty p { max-width: 46ch; color: var(--ink-2); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sk { display: flex; flex-direction: column; gap: 10px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .sk i { display: block; height: 14px; border-radius: 7px; background: var(--surface-2); }
+  .foot { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 28px; }
+
+  /* floating add */
+  .fab {
+    position: fixed; z-index: 20;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    right: max(calc(16px + env(safe-area-inset-right, 0px)), calc(50vw - 340px + 8px));
+    height: 52px; padding: 0 20px 0 16px; border-radius: 999px; border: 0;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--accent-ink); font-weight: 700; box-shadow: var(--shadow);
+  }
+  .toast {
+    position: fixed; z-index: 90; left: 50%; transform: translateX(-50%);
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 32px);
+    padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 14px; text-align: center;
+  }
+
+  /* sheets */
+  .layer { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .scrim { position: absolute; inset: 0; background: var(--scrim); }
+  .sheet {
+    position: relative; width: 100%; max-width: 560px;
+    max-height: calc(100% - env(safe-area-inset-top, 0px) - 12px);
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--surface); border-radius: 18px 18px 0 0;
+    padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  @media (min-width: 600px) {
+    .layer { align-items: center; }
+    .sheet { border-radius: 18px; max-height: calc(100% - 48px); padding-bottom: 20px; }
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .sheet-head h2 { font: 700 22px/1.2 var(--display); }
+  .icon-btn { width: 44px; height: 44px; margin: -6px -10px -6px 0; display: grid; place-items: center; background: none; border: 0; border-radius: 12px; color: var(--ink-2); }
+  .form { display: flex; flex-direction: column; gap: 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label, .lab { font: 700 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .field input, .field textarea, .field select {
+    width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit;
+  }
+  .field textarea { min-height: 72px; resize: vertical; }
+  #fWord { font: 700 22px/1.3 var(--display); }
+  .hint { font-size: 14px; color: var(--ink-2); }
+  .hint.err { color: var(--danger); }
+  .vws, .sugg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .vw {
+    width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); font: 700 20px/1 var(--display);
+  }
+  .vw.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .sugg button { height: 30px; padding: 0 10px; border-radius: 999px; border: 1px dashed var(--line); background: none; font: 12px var(--mono); color: var(--ink-2); }
+  .actions { display: flex; gap: 10px; }
+  .actions .primary { flex: 1; }
+  .exp { width: 100%; min-height: 220px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 14px/1.5 var(--mono); resize: vertical; }
+
+  /* review */
+  .rv {
+    position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .rv-in { width: 100%; max-width: 560px; margin: 0 auto; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .rv-top { display: flex; align-items: center; gap: 12px; }
+  .rv-top .icon-btn { margin: 0 0 0 -10px; }
+  .rv-prog { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+  .rv-prog span { display: block; height: 100%; background: var(--accent); }
+  .rv-count { font: 12px var(--mono); color: var(--ink-2); }
+  .rv-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 24px 0; }
+  .rv-word { font: 700 clamp(36px, 11vw, 56px)/1.1 var(--display); overflow-wrap: anywhere; }
+  .rv-pos { font: 12px var(--mono); color: var(--ink-2); }
+  .rv-ans { display: flex; flex-direction: column; gap: 8px; min-height: 120px; }
+  .rv-ans .m { font-size: 20px; line-height: 1.4; }
+  .rv-ans .x { color: var(--ink-2); font-style: italic; }
+  .rv-ans .n { color: var(--ink-2); font-size: 14px; }
+  .rv-act { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rv-act .btn { min-height: 56px; font-size: 18px; }
+  .rv-act .wide { grid-column: 1 / -1; }
+  .rv-done h2 { font: 700 28px/1.2 var(--display); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="head">
+    <div>
+      <h1>Мои слова</h1>
+      <p class="sub" id="sub">Загружаю…</p>
+    </div>
+    <button class="btn" id="reviewBtn" type="button" disabled>
+      <span data-icon="cards"></span>Повторение <span class="badge" id="reviewN" hidden></span>
+    </button>
+  </header>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="bar">
+    <div class="search">
+      <span data-icon="search"></span>
+      <input id="q" type="search" placeholder="Поиск по словам" aria-label="Поиск по словам" autocomplete="off" enterkeyhint="search">
+    </div>
+    <select id="sort" aria-label="Порядок">
+      <option value="az">А → Я</option>
+      <option value="new">Новые</option>
+      <option value="weak">Слабые</option>
+    </select>
+    <div class="chips" id="chips" role="group" aria-label="Фильтр"></div>
+  </div>
+
+  <main id="list"></main>
+  <div class="foot" id="foot"></div>
+</div>
+
+<button class="fab" id="addBtn" type="button"><span data-icon="plus"></span>Слово</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="layer" id="editLayer" hidden>
+  <div class="scrim" data-close></div>
+  <form class="sheet form" id="wordForm" role="dialog" aria-modal="true" aria-labelledby="editTitle" novalidate>
+    <div class="sheet-head" style="margin-bottom:0">
+      <h2 id="editTitle">Новое слово</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
+    </div>
+    <div class="field">
+      <label for="fWord">Слово или фраза</label>
+      <input id="fWord" type="text" autocapitalize="none" autocomplete="off" spellcheck="false">
+      <div id="stressRow" hidden>
+        <p class="hint" style="margin-bottom:6px">Ударение: нажмите на ударную гласную</p>
+        <div class="vws" id="stressBtns"></div>
+      </div>
+      <p class="hint" id="dupHint" hidden></p>
+      <p class="hint err" id="wordErr" hidden>Введите слово.</p>
+    </div>
+    <div class="field">
+      <label for="fPos">Часть речи</label>
+      <select id="fPos"></select>
+    </div>
+    <div class="field">
+      <label for="fMeaning">Значение</label>
+      <textarea id="fMeaning" rows="2"></textarea>
+    </div>
+    <div class="field">
+      <label for="fExample">Пример</label>
+      <textarea id="fExample" rows="2"></textarea>
+    </div>
+    <div class="field">
+      <label for="fNote">Перевод или заметка</label>
+      <input id="fNote" type="text" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="fTags">Теги через запятую</label>
+      <input id="fTags" type="text" autocapitalize="none" autocomplete="off">
+      <div class="sugg" id="tagSugg"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="delBtn" hidden>Удалить</button>
+      <button type="submit" class="btn primary" id="saveBtn">Сохранить</button>
+    </div>
+  </form>
+</div>
+
+<div class="layer" id="exportLayer" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet form" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+    <div class="sheet-head" style="margin-bottom:0">
+      <h2 id="exTitle">Список слов</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
+    </div>
+    <textarea class="exp" id="exText" readonly aria-label="Список слов"></textarea>
+    <div class="actions"><button type="button" class="btn primary" id="exCopy">Копировать</button></div>
+  </div>
+</div>
+
+<div class="layer" id="backupLayer" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet form" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+    <div class="sheet-head" style="margin-bottom:0">
+      <h2 id="bkTitle">Резервная копия</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
+    </div>
+    <p class="hint" id="bkHint"></p>
+    <div class="field">
+      <span class="lab">Сохранить</span>
+      <textarea class="exp" id="bkOut" readonly aria-label="Слова в виде текста" style="min-height:120px"></textarea>
+      <div class="actions">
+        <button type="button" class="btn primary" id="bkCopy">Копировать</button>
+        <button type="button" class="btn" id="bkFile" hidden>Скачать файл</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="lab">Загрузить</span>
+      <textarea class="exp" id="bkIn" aria-label="Вставьте сохранённый текст" placeholder="Вставьте сюда сохранённый текст" style="min-height:120px"></textarea>
+      <div class="actions">
+        <button type="button" class="btn primary" id="bkLoad">Загрузить слова</button>
+        <label class="btn" id="bkPickWrap" hidden>Выбрать файл<input type="file" id="bkPick" accept=".json,application/json,text/plain" hidden></label>
+      </div>
+      <p class="hint" id="bkMsg" hidden></p>
+    </div>
+  </div>
+</div>
+
+<div class="layer" id="reviewLayer" hidden>
+  <div class="rv" role="dialog" aria-modal="true" aria-label="Повторение">
+    <div class="rv-in">
+      <div class="rv-top">
+        <button type="button" class="icon-btn" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
+        <div class="rv-prog"><span id="rvBar" style="width:0%"></span></div>
+        <span class="rv-count" id="rvCount"></span>
+      </div>
+      <div class="rv-body" id="rvBody"></div>
+      <div class="rv-act" id="rvAct"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = 'moi-slova-v1';
+  const MARK = '\u0301';
+  const VOWELS = 'аеёиоуыэюя';
+  const LEARNED = 4;
+  const STANDALONE = true;
+  const POS = [
+    ['', 'не указано'], ['сущ.', 'существительное'], ['гл.', 'глагол'], ['прил.', 'прилагательное'],
+    ['нареч.', 'наречие'], ['мест.', 'местоимение'], ['предл.', 'предлог'], ['союз', 'союз'],
+    ['част.', 'частица'], ['межд.', 'междометие'], ['фраза', 'выражение']
+  ];
+  const EXAMPLES = [
+    { word: 'тоска\u0301', pos: 'сущ.', meaning: 'Тяжёлое, тянущее чувство грусти, часто без ясной причины.', example: 'На новом месте на неё накатила тоска по дому.', note: 'Часто с предлогом «по»: тоска по дому, по родным.', tags: ['чувства', 'пример'] },
+    { word: 'аво\u0301сь', pos: 'част.', meaning: 'Надежда на счастливый случай без особого расчёта.', example: 'Поехали без карты, авось найдём дорогу.', note: 'Разговорное. «На авось» значит «наудачу».', tags: ['разговорное', 'пример'] },
+    { word: 'ую\u0301т', pos: 'сущ.', meaning: 'Ощущение тепла и покоя в доме или комнате.', example: 'В маленькой кофейне было так уютно, что уходить не хотелось.', note: 'Прилагательное: уютный.', tags: ['дом', 'пример'] },
+    { word: 'ла\u0301дно', pos: 'част.', meaning: 'Выражает согласие с тем, что сказали.', example: '— Приходи к семи. — Ладно, буду.', note: 'С «ну» звучит как неохотная уступка.', tags: ['разговорное', 'пример'] },
+    { word: 'засиде\u0301ться', pos: 'гл.', meaning: 'Просидеть дольше, чем собирался.', example: 'Мы заговорились и засиделись до полуночи.', note: 'Приставка за- даёт значение «слишком долго».', tags: ['глаголы', 'пример'] }
+  ];
+  const ICON = {
+    star: '<path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    cards: '<rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a1 1 0 0 1 1 1v11"/>'
+  };
+
+  let words = [];
+  let mode = 'loading';        // loading | cloud | local
+  let loaded = false;
+  let store = null;
+  let editing = null;
+  const ui = { q: '', sort: 'az', filter: 'all' };
+
+  /* ---------- helpers ---------- */
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false || kid === '') continue;
+      el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+  function icon(name, size = 20) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', 'ic');
+    s.setAttribute('width', size); s.setAttribute('height', size);
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none');
+    s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2');
+    s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = ICON[name];
+    return s;
+  }
+  function plural(n, f) {
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return f[2];
+    if (b > 1 && b < 5) return f[1];
+    if (b === 1) return f[0];
+    return f[2];
+  }
+  const fold = (s) => String(s).replace(/\u0301/g, '').toLowerCase().replace(/ё/g, 'е');
+  const newId = () => 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function stressed(text) {
+    const frag = document.createDocumentFragment();
+    const re = /([\u0400-\u04FF])\u0301/g;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) frag.append(text.slice(last, m.index));
+      frag.append(h('span', { class: 'st' }, m[0]));
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) frag.append(text.slice(last));
+    return frag;
+  }
+  const quoted = (t) => (/^[—–-]/.test(t) ? t : '«' + t + '»');
+
+  function normalizeDoc(id, d) {
+    const s = (v) => (typeof v === 'string' ? v : '');
+    const n = (v) => (Number.isFinite(v) ? v : 0);
+    return {
+      id, word: s(d.word), pos: s(d.pos), meaning: s(d.meaning), example: s(d.example), note: s(d.note),
+      tags: Array.isArray(d.tags) ? d.tags.filter((t) => typeof t === 'string').slice(0, 20) : [],
+      fav: d.fav === true, level: Math.max(0, Math.min(5, Math.round(n(d.level)))),
+      reviewedAt: n(d.reviewedAt), createdAt: n(d.createdAt), updatedAt: n(d.updatedAt)
+    };
+  }
+  function toDoc(w) { const { id, ...rest } = w; return rest; }
+  function parseTags(str) {
+    const out = [];
+    for (let t of String(str).split(/[,;\n]/)) {
+      t = t.trim().replace(/^#+/, '').replace(/\s+/g, ' ').toLowerCase().slice(0, 24);
+      if (t && !out.includes(t)) out.push(t);
+    }
+    return out.slice(0, 8);
+  }
+
+  const chains = new Map();
+  function enqueue(id, fn) {
+    const prev = chains.get(id) || Promise.resolve();
+    const next = prev.catch(() => {}).then(fn);
+    chains.set(id, next);
+    next.catch(() => {}).finally(() => { if (chains.get(id) === next) chains.delete(id); });
+    return next;
+  }
+  const persist = (w) => enqueue(w.id, () => store.set(w));
+  const patch = (id, p) => enqueue(id, () => store.patch(id, p));
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+  function setNotice(text) {
+    const n = $('notice');
+    n.hidden = !text; n.textContent = text || '';
+  }
+  function armable(btn, armedLabel, action) {
+    const label = btn.textContent;
+    let timer = null;
+    const reset = () => { clearTimeout(timer); timer = null; btn.textContent = label; btn.classList.remove('armed'); };
+    btn.addEventListener('click', () => {
+      if (timer) { reset(); action(); return; }
+      btn.textContent = armedLabel; btn.classList.add('armed');
+      timer = setTimeout(reset, 4000);
+    });
+    return reset;
+  }
+
+  /* ---------- layers ---------- */
+  const openLayers = [];
+  const openers = new Map();
+  function showLayer(layer) {
+    openers.set(layer, document.activeElement);
+    layer.hidden = false;
+    openLayers.push(layer);
+    syncLayers();
+  }
+  function closeLayer(layer) {
+    layer.hidden = true;
+    const i = openLayers.indexOf(layer);
+    if (i >= 0) openLayers.splice(i, 1);
+    syncLayers();
+    const o = openers.get(layer);
+    if (o && document.contains(o) && typeof o.focus === 'function') o.focus();
+  }
+  function syncLayers() {
+    const any = openLayers.length > 0;
+    document.body.classList.toggle('locked', any);
+    $('app').inert = any;
+    $('addBtn').inert = any;
+  }
+
+  /* ---------- storage ---------- */
+  function makeLocalStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      words = Array.isArray(arr) ? arr.filter((x) => x && typeof x.id === 'string').map((x) => normalizeDoc(x.id, x)) : [];
+    } catch (e) { words = []; }
+    const flush = () => {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(words.map(toDoc2))); }
+      catch (e) { setNotice('Не удаётся сохранить в браузере. Слова останутся только до закрытия страницы.'); }
+    };
+    const toDoc2 = (w) => ({ id: w.id, ...toDoc(w) });
+    return {
+      async set(w) { words = words.some((x) => x.id === w.id) ? words.map((x) => (x.id === w.id ? w : x)) : [...words, w]; flush(); renderAll(); },
+      async patch(id, p) { words = words.map((x) => (x.id === id ? { ...x, ...p } : x)); flush(); renderAll(); },
+      async remove(id) { words = words.filter((x) => x.id !== id); flush(); renderAll(); }
+    };
+  }
+  function startLocal() {
+    mode = 'local'; loaded = true;
+    store = makeLocalStore();
+    renderAll();
+  }
+  function boot() {
+    startLocal();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  const isLoading = () => mode === 'loading' || (mode === 'cloud' && !loaded);
+
+  function renderAll() { renderHeader(); renderChips(); renderList(); renderFoot(); }
+
+  function renderHeader() {
+    const sub = $('sub');
+    if (isLoading()) sub.textContent = 'Загружаю…';
+    else if (!words.length) sub.textContent = 'Пока пусто';
+    else {
+      const learned = words.filter((w) => w.level >= LEARNED).length;
+      sub.textContent = words.length + ' ' + plural(words.length, ['слово', 'слова', 'слов']) + (learned ? ' · выучено ' + learned : '');
+    }
+    $('reviewBtn').disabled = !words.length;
+    const rn = $('reviewN');
+    rn.hidden = !words.length;
+    rn.textContent = String(Math.min(10, words.length));
+  }
+
+  function tagCounts() {
+    const m = new Map();
+    for (const w of words) for (const t of w.tags) m.set(t, (m.get(t) || 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'));
+  }
+
+  function renderChips() {
+    const host = $('chips');
+    const tags = tagCounts().slice(0, 20);
+    const favN = words.filter((w) => w.fav).length;
+    if (ui.filter === 'fav' && !favN) ui.filter = 'all';
+    if (ui.filter.startsWith('tag:') && !tags.some(([t]) => t === ui.filter.slice(4))) ui.filter = 'all';
+    host.hidden = !words.length;
+    const chip = (key, label, count) => h('button', {
+      type: 'button', class: 'chip', 'aria-pressed': String(ui.filter === key),
+      onclick: () => { ui.filter = key; renderChips(); renderList(); }
+    }, label, count != null ? h('span', { class: 'c' }, String(count)) : null);
+    host.replaceChildren(
+      chip('all', 'Все', words.length),
+      favN ? chip('fav', '★ Избранное', favN) : null,
+      ...tags.map(([t, c]) => chip('tag:' + t, '#' + t, c))
+    );
+  }
+
+  function visibleWords() {
+    const q = fold(ui.q.trim());
+    const arr = words.filter((w) => {
+      if (ui.filter === 'fav' && !w.fav) return false;
+      if (ui.filter.startsWith('tag:') && !w.tags.includes(ui.filter.slice(4))) return false;
+      if (!q) return true;
+      return fold([w.word, w.meaning, w.example, w.note, w.tags.join(' ')].join(' ')).includes(q);
+    });
+    const az = (a, b) => fold(a.word).localeCompare(fold(b.word), 'ru');
+    if (ui.sort === 'new') arr.sort((a, b) => b.createdAt - a.createdAt || az(a, b));
+    else if (ui.sort === 'weak') arr.sort((a, b) => a.level - b.level || az(a, b));
+    else arr.sort(az);
+    return arr;
+  }
+
+  function pips(level) {
+    const el = h('span', { class: 'pips', role: 'img', 'aria-label': 'Уровень ' + level + ' из 5' });
+    for (let i = 0; i < 5; i++) el.append(h('i', { class: i < level ? 'on' : '' }));
+    return el;
+  }
+
+  function entryNode(w) {
+    return h('article', { class: 'entry' },
+      h('div', { class: 'e-head' },
+        h('h3', { class: 'e-word' }, h('button', { type: 'button', class: 'e-edit', 'aria-label': 'Изменить слово ' + fold(w.word), onclick: () => openEdit(w.id) }, stressed(w.word))),
+        h('button', {
+          type: 'button', class: 'star', 'aria-pressed': String(w.fav),
+          'aria-label': w.fav ? 'Убрать из избранного' : 'В избранное',
+          onclick: () => patch(w.id, { fav: !w.fav }).catch(() => toast('Не удалось сохранить.'))
+        }, icon('star'))
+      ),
+      h('div', { class: 'e-meta' },
+        w.pos ? h('span', { class: 'pos' }, w.pos) : null,
+        ...w.tags.map((t) => h('span', null, '#' + t)),
+        pips(w.level)
+      ),
+      w.meaning ? h('p', { class: 'e-meaning' }, w.meaning) : null,
+      w.example ? h('p', { class: 'e-example' }, quoted(w.example)) : null,
+      w.note ? h('p', { class: 'e-note' }, w.note) : null
+    );
+  }
+
+  function renderList() {
+    const host = $('list');
+    if (isLoading()) {
+      host.replaceChildren(...[0, 1, 2].map(() => h('div', { class: 'sk', 'aria-hidden': 'true' },
+        h('i', { style: 'width:38%;height:22px' }), h('i', { style: 'width:90%' }), h('i', { style: 'width:64%' }))));
+      return;
+    }
+    if (!words.length) {
+      host.replaceChildren(h('section', { class: 'empty' },
+        h('p', { class: 'demo', 'aria-hidden': 'true' }, stressed('сло\u0301во')),
+        h('h2', null, 'Здесь будут ваши слова'),
+        h('p', null, 'Записывайте слова, которые хочется запомнить: с ударением, значением и примером. Потом их можно повторять карточками.'),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn primary', onclick: () => openEdit(null) }, 'Добавить первое слово'),
+          h('button', { type: 'button', class: 'btn', onclick: addExamples }, 'Попробовать на примерах'))
+      ));
+      return;
+    }
+    const arr = visibleWords();
+    if (!arr.length) {
+      host.replaceChildren(h('section', { class: 'empty' },
+        h('h2', null, 'Ничего не найдено'),
+        h('p', null, ui.q ? 'По запросу «' + ui.q + '» слов нет. Проверьте написание или сбросьте фильтр.' : 'В этом фильтре слов нет.'),
+        h('button', { type: 'button', class: 'btn', onclick: () => { ui.q = ''; ui.filter = 'all'; $('q').value = ''; renderChips(); renderList(); } }, 'Сбросить поиск и фильтр')
+      ));
+      return;
+    }
+    if (ui.sort !== 'az') { host.replaceChildren(h('div', { class: 'flat' }, ...arr.map(entryNode))); return; }
+    const groups = [];
+    for (const w of arr) {
+      let l = fold(w.word).trim().charAt(0).toUpperCase();
+      if (!/[А-ЯA-Z]/.test(l)) l = '#';
+      const g = groups[groups.length - 1];
+      if (g && g.l === l) g.items.push(w); else groups.push({ l, items: [w] });
+    }
+    host.replaceChildren(...groups.map((g) => h('section', { class: 'grp' }, h('h2', { class: 'letter' }, g.l), ...g.items.map(entryNode))));
+  }
+
+  function renderFoot() {
+    const host = $('foot');
+    host.replaceChildren();
+    if (!words.length || isLoading()) return;
+    host.append(h('button', { type: 'button', class: 'btn plain', onclick: openBackup }, 'Резервная копия'));
+    host.append(h('button', { type: 'button', class: 'btn plain', onclick: openExport }, 'Список для копирования'));
+    const ex = words.filter((w) => w.tags.includes('пример'));
+    if (ex.length) {
+      const b = h('button', { type: 'button', class: 'btn plain' }, 'Удалить примеры (' + ex.length + ')');
+      armable(b, 'Точно удалить?', removeExamples);
+      host.append(b);
+    }
+  }
+
+  /* ---------- examples / export ---------- */
+  async function addExamples() {
+    if (!store) return;
+    const base = Date.now();
+    try {
+      for (let i = 0; i < EXAMPLES.length; i++) {
+        await persist({ ...EXAMPLES[i], id: newId(), fav: false, level: 0, reviewedAt: 0, createdAt: base + i, updatedAt: base + i });
+      }
+      toast('Добавлено примеров: ' + EXAMPLES.length);
+    } catch (e) { toast('Не удалось добавить примеры.'); }
+  }
+  async function removeExamples() {
+    const ids = words.filter((w) => w.tags.includes('пример')).map((w) => w.id);
+    try { for (const id of ids) await enqueue(id, () => store.remove(id)); toast('Примеры удалены'); }
+    catch (e) { toast('Не удалось удалить примеры.'); }
+  }
+  function openExport() {
+    const lines = [...words].sort((a, b) => fold(a.word).localeCompare(fold(b.word), 'ru'))
+      .map((w) => w.word + (w.pos ? ' (' + w.pos + ')' : '') + (w.meaning ? ' — ' + w.meaning : ''));
+    $('exText').value = lines.join('\n');
+    showLayer($('exportLayer'));
+  }
+  function copyFrom(ta) {
+    const fail = () => { ta.focus(); ta.select(); toast('Текст выделен. Скопируйте его вручную.'); };
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) { fail(); return; }
+      navigator.clipboard.writeText(ta.value).then(() => toast('Скопировано'), fail);
+    } catch (e) { fail(); }
+  }
+  $('exCopy').addEventListener('click', () => copyFrom($('exText')));
+  $('bkCopy').addEventListener('click', () => copyFrom($('bkOut')));
+
+  /* ---------- backup ---------- */
+  function backupText() {
+    return JSON.stringify({ app: 'moi-slova', version: 1, exportedAt: new Date().toISOString(), words: words.map((w) => ({ id: w.id, ...toDoc(w) })) });
+  }
+  function openBackup() {
+    $('bkOut').value = backupText();
+    $('bkIn').value = '';
+    $('bkMsg').hidden = true;
+    $('bkHint').textContent = STANDALONE
+      ? 'Слова хранятся в браузере на этом устройстве. Сохраните копию перед тем, как сменить телефон или очистить данные браузера.'
+      : 'Скопируйте текст и вставьте его в словарь на другом устройстве или на своём сайте.';
+    $('bkFile').hidden = !STANDALONE;
+    $('bkPickWrap').hidden = !STANDALONE;
+    showLayer($('backupLayer'));
+  }
+  function showMsg(text, isErr) {
+    const m = $('bkMsg');
+    m.hidden = false; m.textContent = text; m.className = 'hint' + (isErr ? ' err' : '');
+  }
+  $('bkFile').addEventListener('click', () => {
+    const blob = new Blob([$('bkOut').value], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: 'moi-slova-' + new Date().toISOString().slice(0, 10) + '.json' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+  $('bkPick').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try { $('bkIn').value = await f.text(); } catch (err) { toast('Не удалось прочитать файл.'); }
+    e.target.value = '';
+  });
+  $('bkLoad').addEventListener('click', async () => {
+    if (!store) { toast('Словарь ещё загружается.'); return; }
+    let data;
+    try { data = JSON.parse($('bkIn').value.trim()); }
+    catch (e) { showMsg('Это не похоже на сохранённые слова. Вставьте текст целиком, как он был скопирован.', true); return; }
+    const list = Array.isArray(data) ? data : (data && Array.isArray(data.words) ? data.words : null);
+    if (!list) { showMsg('В тексте не нашлось списка слов.', true); return; }
+    const byId = new Map(words.map((w) => [w.id, w]));
+    const incoming = [];
+    for (const x of list.slice(0, 5000)) {
+      if (!x || typeof x !== 'object' || typeof x.word !== 'string' || !x.word.trim()) continue;
+      const id = typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x.id) ? x.id : newId();
+      const w = normalizeDoc(id, x);
+      if (!w.createdAt) w.createdAt = Date.now();
+      const have = byId.get(id);
+      if (have && have.updatedAt >= w.updatedAt) continue;
+      incoming.push(w);
+    }
+    if (!incoming.length) { showMsg('Новых слов нет: всё из этого текста уже есть в словаре.', false); return; }
+    $('bkLoad').disabled = true;
+    let ok = 0;
+    try {
+      for (const w of incoming) { await persist(w); ok++; }
+      showMsg('Загружено слов: ' + ok + '.', false);
+    } catch (e) {
+      showMsg('Загружено слов: ' + ok + ' из ' + incoming.length + '. Остальные не сохранились, попробуйте ещё раз.', true);
+    } finally { $('bkLoad').disabled = false; }
+  });
+
+  /* ---------- edit sheet ---------- */
+  const fWord = $('fWord'), fPos = $('fPos'), fMeaning = $('fMeaning'), fExample = $('fExample'), fNote = $('fNote'), fTags = $('fTags');
+  for (const [v, label] of POS) fPos.append(h('option', { value: v }, label));
+
+  function parseStress(raw) {
+    let plain = '';
+    const set = new Set();
+    for (const ch of raw) {
+      if (ch === MARK) { if (plain.length) set.add(plain.length - 1); }
+      else plain += ch;
+    }
+    return { plain, set };
+  }
+  function buildRaw(plain, set) {
+    let out = '';
+    for (let i = 0; i < plain.length; i++) { out += plain[i]; if (set.has(i)) out += MARK; }
+    return out;
+  }
+  function renderStress() {
+    const { plain, set } = parseStress(fWord.value);
+    const host = $('stressBtns');
+    host.replaceChildren();
+    for (let i = 0; i < plain.length; i++) {
+      if (!VOWELS.includes(plain[i].toLowerCase())) continue;
+      const on = set.has(i);
+      host.append(h('button', {
+        type: 'button', class: 'vw' + (on ? ' on' : ''), 'aria-pressed': String(on),
+        'aria-label': 'Ударение на букву ' + plain[i] + ', номер ' + (i + 1),
+        onclick: () => toggleStress(i)
+      }, plain[i]));
+    }
+    $('stressRow').hidden = !host.children.length;
+  }
+  function toggleStress(i) {
+    const { plain, set } = parseStress(fWord.value);
+    let s = i, e = i;
+    while (s > 0 && !/\s/.test(plain[s - 1])) s--;
+    while (e < plain.length - 1 && !/\s/.test(plain[e + 1])) e++;
+    const was = set.has(i);
+    for (let j = s; j <= e; j++) set.delete(j);
+    if (!was) set.add(i);
+    fWord.value = buildRaw(plain, set);
+    renderStress(); updateDup();
+  }
+  function updateDup() {
+    const { plain } = parseStress(fWord.value);
+    const key = fold(plain.trim());
+    const dup = key && words.find((w) => fold(w.word.trim()) === key && (!editing || w.id !== editing.id));
+    const el = $('dupHint');
+    el.hidden = !dup;
+    if (dup) el.textContent = 'Слово «' + plain.trim() + '» уже есть в словаре. Можно сохранить его как отдельную запись.';
+    $('wordErr').hidden = true;
+  }
+  function renderTagSugg() {
+    const have = parseTags(fTags.value);
+    const host = $('tagSugg');
+    host.replaceChildren(...tagCounts().map(([t]) => t).filter((t) => !have.includes(t)).slice(0, 8).map((t) =>
+      h('button', { type: 'button', onclick: () => { fTags.value = have.concat(t).join(', '); renderTagSugg(); } }, '#' + t)));
+  }
+  fWord.addEventListener('input', () => { renderStress(); updateDup(); });
+  fTags.addEventListener('input', renderTagSugg);
+
+  const resetDel = armable($('delBtn'), 'Точно удалить?', async () => {
+    if (!editing) return;
+    const id = editing.id;
+    try { await enqueue(id, () => store.remove(id)); closeLayer($('editLayer')); toast('Слово удалено'); }
+    catch (e) { toast('Не удалось удалить.'); }
+  });
+
+  function openEdit(id) {
+    if (!store) { toast('Словарь ещё загружается.'); return; }
+    const w = id ? words.find((x) => x.id === id) : null;
+    editing = w || null;
+    $('editTitle').textContent = w ? 'Изменить слово' : 'Новое слово';
+    fWord.value = w ? w.word : '';
+    fPos.value = w ? w.pos : '';
+    if (fPos.value !== (w ? w.pos : '')) fPos.value = '';
+    fMeaning.value = w ? w.meaning : '';
+    fExample.value = w ? w.example : '';
+    fNote.value = w ? w.note : '';
+    fTags.value = w ? w.tags.join(', ') : '';
+    $('delBtn').hidden = !w;
+    resetDel();
+    $('saveBtn').disabled = false;
+    renderStress(); renderTagSugg(); updateDup();
+    showLayer($('editLayer'));
+    setTimeout(() => fWord.focus(), 40);
+  }
+
+  $('wordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const word = fWord.value.normalize('NFC').trim();
+    if (!word) { $('wordErr').hidden = false; fWord.focus(); return; }
+    const now = Date.now();
+    const base = editing ? { ...editing } : { id: newId(), createdAt: now, level: 0, reviewedAt: 0, fav: false };
+    const w = {
+      ...base, word, pos: fPos.value, meaning: fMeaning.value.trim(), example: fExample.value.trim(),
+      note: fNote.value.trim(), tags: parseTags(fTags.value), updatedAt: now
+    };
+    const wasEdit = !!editing;
+    $('saveBtn').disabled = true;
+    try {
+      await persist(w);
+      closeLayer($('editLayer'));
+      toast(wasEdit ? 'Сохранено' : 'Слово добавлено');
+    } catch (err) {
+      toast('Не удалось сохранить. Попробуйте ещё раз.');
+    } finally { $('saveBtn').disabled = false; }
+  });
+
+  /* ---------- review ---------- */
+  let deck = [], di = 0, revealed = false, firstTotal = 0, stats = { know: 0 };
+
+  function startReview() {
+    if (!store || !words.length) return;
+    deck = words.map((w) => ({ w, k: w.level + Math.random() * 0.99 })).sort((a, b) => a.k - b.k)
+      .slice(0, 10).map((x) => ({ w: { ...x.w }, second: false }));
+    firstTotal = deck.length; di = 0; revealed = false; stats = { know: 0 };
+    renderReview();
+    showLayer($('reviewLayer'));
+  }
+  function answer(know) {
+    const item = deck[di];
+    const level = know ? (item.second ? 1 : Math.min(5, item.w.level + 1)) : 0;
+    patch(item.w.id, { level, reviewedAt: Date.now() }).catch(() => toast('Не удалось сохранить результат.'));
+    if (!item.second) {
+      if (know) stats.know++;
+      else deck.push({ w: item.w, second: true });
+    }
+    di++; revealed = false;
+    renderReview();
+  }
+  function renderReview() {
+    const body = $('rvBody'), act = $('rvAct');
+    const total = deck.length;
+    $('rvBar').style.width = (total ? Math.round(di / total * 100) : 0) + '%';
+    $('rvCount').textContent = Math.min(di + 1, total) + ' из ' + total;
+    if (di >= total) {
+      $('rvCount').textContent = '';
+      body.replaceChildren(h('div', { class: 'rv-done' },
+        h('h2', null, 'Готово'),
+        h('p', { class: 'hint', style: 'margin-top:8px' }, 'С первого раза вспомнили: ' + stats.know + ' из ' + firstTotal + '. Остальные вернутся в следующий раз.')));
+      act.replaceChildren(
+        h('button', { type: 'button', class: 'btn primary wide', onclick: startReview }, 'Ещё раунд'),
+        h('button', { type: 'button', class: 'btn wide', 'data-close': '' }, 'Закрыть'));
+      return;
+    }
+    const w = deck[di].w;
+    const has = w.meaning || w.example || w.note;
+    body.replaceChildren(
+      w.pos ? h('p', { class: 'rv-pos' }, w.pos) : null,
+      h('p', { class: 'rv-word' }, stressed(w.word)),
+      h('div', { class: 'rv-ans' }, ...(revealed ? (has ? [
+        w.meaning ? h('p', { class: 'm' }, w.meaning) : null,
+        w.example ? h('p', { class: 'x' }, quoted(w.example)) : null,
+        w.note ? h('p', { class: 'n' }, w.note) : null
+      ] : [h('p', { class: 'hint' }, 'Для этого слова ничего не записано. Значение можно добавить в списке.')]) : []))
+    );
+    if (!revealed) {
+      act.replaceChildren(h('button', { type: 'button', class: 'btn primary wide', id: 'rvShow', onclick: () => { revealed = true; renderReview(); const k = $('rvKnow'); if (k) k.focus(); } }, 'Показать значение'));
+      const s = $('rvShow'); if (s) s.focus();
+    } else {
+      act.replaceChildren(
+        h('button', { type: 'button', class: 'btn', onclick: () => answer(false) }, 'Ещё раз'),
+        h('button', { type: 'button', class: 'btn primary', id: 'rvKnow', onclick: () => answer(true) }, 'Знаю'));
+    }
+  }
+
+  /* ---------- wiring ---------- */
+  document.documentElement.setAttribute('lang', 'ru');
+  document.querySelectorAll('[data-icon]').forEach((el) => el.replaceWith(icon(el.dataset.icon)));
+  $('addBtn').addEventListener('click', () => openEdit(null));
+  $('reviewBtn').addEventListener('click', startReview);
+  $('q').addEventListener('input', (e) => { ui.q = e.target.value; renderList(); });
+  $('sort').addEventListener('change', (e) => { ui.sort = e.target.value; renderList(); });
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-close]');
+    if (!c) return;
+    const layer = c.closest('.layer');
+    if (layer) closeLayer(layer);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && openLayers.length) closeLayer(openLayers[openLayers.length - 1]);
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
