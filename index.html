@@ -285,9 +285,12 @@
       <h1>Мои слова</h1>
       <p class="sub" id="sub">Загружаю…</p>
     </div>
-    <button class="btn" id="reviewBtn" type="button" disabled>
-      <span data-icon="cards"></span>Повторение <span class="badge" id="reviewN" hidden></span>
-    </button>
+    <div class="row">
+      <button class="btn" id="themeBtn" type="button">Тема: Авто</button>
+      <button class="btn" id="reviewBtn" type="button" disabled>
+        <span data-icon="cards"></span>Повторение <span class="badge" id="reviewN" hidden></span>
+      </button>
+    </div>
   </header>
 
   <div class="notice" id="notice" hidden></div>
@@ -1003,6 +1006,54 @@
         h('button', { type: 'button', class: 'btn primary', id: 'rvKnow', onclick: () => answer(true) }, 'Знаю'));
     }
   }
+
+  /* ---------- theme ---------- */
+  const THEME_KEY = 'moi-slova-theme'; // 'auto' | 'light' | 'dark'
+  const THEME_COLORS = { light: '#EEF1F8', dark: '#0E1324' };
+  const THEME_LABELS = { auto: 'Авто', light: 'Светлая', dark: 'Тёмная' };
+  const THEME_ORDER = ['auto', 'light', 'dark'];
+
+  function readThemePref() {
+    try {
+      const v = localStorage.getItem(THEME_KEY);
+      return THEME_ORDER.includes(v) ? v : 'auto';
+    } catch (e) {
+      return 'auto';
+    }
+  }
+
+  function syncThemeMeta(pref) {
+    const isDark =
+      pref === 'dark' ||
+      (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const color = isDark ? THEME_COLORS.dark : THEME_COLORS.light;
+
+    const root = document.documentElement;
+    if (pref === 'light' || pref === 'dark') root.setAttribute('data-theme', pref);
+    else root.removeAttribute('data-theme');
+
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = color;
+    document.head.appendChild(meta);
+
+    const btn = $('themeBtn');
+    if (btn) btn.textContent = 'Тема: ' + THEME_LABELS[pref];
+  }
+
+  let themePref = readThemePref();
+  syncThemeMeta(themePref);
+
+  $('themeBtn').addEventListener('click', () => {
+    themePref = THEME_ORDER[(THEME_ORDER.indexOf(themePref) + 1) % THEME_ORDER.length];
+    try { localStorage.setItem(THEME_KEY, themePref); } catch (e) {}
+    syncThemeMeta(themePref);
+  });
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (themePref === 'auto') syncThemeMeta('auto');
+  });
 
   /* ---------- wiring ---------- */
   document.documentElement.setAttribute('lang', 'ru');
